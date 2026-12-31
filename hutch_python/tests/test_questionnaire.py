@@ -24,6 +24,17 @@ def test_qs_load(fake_qsbackend):
     fake_qsbackend.empty = False
 
 
+def test_invalid_python_name_skipped(fake_qsbackend, caplog):
+    logger.debug('test_invalid_python_name_skipped')
+    clear_happi_cache()
+    fake_qsbackend.name = 'Slit -x'
+    with caplog.at_level(logging.WARNING):
+        objs = get_qs_objs('tstlr1215')
+    # The invalid device name should not make it into the namespace
+    assert objs == dict()
+    assert 'Slit -x' in caplog.text
+
+
 def test_ws_auth_conf(temporary_config, fake_qsbackend):
     logger.debug('test_ws_auth_conf')
     clear_happi_cache()
