@@ -39,7 +39,20 @@ def get_qs_objs(expname):
             logger.warning("No items found in PCDS Questionnaire for %s",
                            expname)
             return dict()
-        dev_namespace = load_devices(*qs_client.all_items, pprint=False)
+        # Filter out devices whose "python name" is not a valid Python
+        # identifier.  An invalid name cannot be used as an attribute in the
+        # loaded namespace, so loading it would silently drop the device.
+        items = []
+        for item in qs_client.all_items:
+            if not item.name.isidentifier():
+                logger.warning(
+                    "Skipping device %r from the PCDS Questionnaire: the "
+                    "python name is not a valid Python identifier.",
+                    item.name,
+                )
+                continue
+            items.append(item)
+        dev_namespace = load_devices(*items, pprint=False)
         return dev_namespace.__dict__
     return {}
 

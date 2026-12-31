@@ -120,6 +120,7 @@ Experiment = namedtuple('Experiment', ('run', 'proposal',
 
 class QSBackend:
     empty = False
+    name = 'inj_x'
 
     def __init__(self, expname, use_kerberos=True, user=None, pw=None):
         self.expname = expname
@@ -139,7 +140,7 @@ class QSBackend:
             'args': ['{{run}}', '{{proposal}}',
                      '{{user}}', '{{pw}}', '{{kerberos}}'],
             'kwargs': {},
-            'name': 'inj_x',
+            'name': self.name,
             'prefix': 'TST:USR:MMN:01',
             'purpose': 'Injector X',
             'type': 'pcdsdevices.happi.containers.LCLSItem',
@@ -175,6 +176,7 @@ class QSBackend:
 def fake_qsbackend(monkeypatch):
     monkeypatch.setattr(hutch_python.qs_load, "QSBackend", QSBackend)
     QSBackend.empty = False
+    QSBackend.name = 'inj_x'
     return QSBackend
 
 
